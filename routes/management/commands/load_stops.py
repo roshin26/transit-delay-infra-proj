@@ -1,5 +1,5 @@
 import csv
-
+from django.db import connection
 from django.core.management.base import BaseCommand, CommandError
 
 from routes.models import Stop
@@ -41,12 +41,11 @@ class Command(BaseCommand):
 
     @staticmethod
     def save_batch(batch):
-        # update_conflicts makes this safe to rerun: existing stops are updated
-        # instead of causing a duplicate-key error (same idea as update_or_create
-        # in load_routes, but done in bulk because there are thousands of stops).
-        Stop.objects.bulk_create(
-            batch,
-            update_conflicts=True,
-            unique_fields=['stop_id'],
-            update_fields=['name'],
-        )
+        # Update existing stops instead of failing on duplicates.
+        # SQLite/Postgres need to be told which field is the key; MySQL
+        # works it out itself and rejects the argument, so only pass it
+        # when the database supports it.
+        options = {'update_conflicts': True, 'update_fields': ['name']}
+        if connection.features.supports_update_conflicts_with_target:
+            options['unique_fields'] = ['stop_id']
+        Stop.objects.bulk_create(batch, **options)

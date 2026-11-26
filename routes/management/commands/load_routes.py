@@ -28,7 +28,7 @@ class Command(BaseCommand):
                     continue
 
                 route, created = Route.objects.update_or_create(
-                    route_id=row['route_id'],
+                    route_id=row['route_id'].replace(' ', '_'),
                     defaults={
                         'short_name': row['route_short_name'],
                         'long_name': row['route_long_name'],

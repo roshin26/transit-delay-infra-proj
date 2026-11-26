@@ -1,0 +1,22 @@
+# Secrets and local config
+.env
+.env.*
+
+# Python junk
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Local data and generated output
+db.sqlite3
+staticfiles/
+
+# Version control and editors
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# Your own scratch work
+scratch/
